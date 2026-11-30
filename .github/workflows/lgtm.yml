@@ -1,0 +1,26 @@
+name: Lgtm
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  approve:
+    if: >
+      github.event.issue.pull_request &&
+      github.event.comment.body == 'lgtm' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add approved label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          gh label create approved --repo "$REPO" --color 0E8A16 --description "Looks good to merge" --force
+          gh issue edit "$PR" --repo "$REPO" --add-label approved
